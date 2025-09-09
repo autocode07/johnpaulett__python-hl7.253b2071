@@ -1,0 +1,9 @@
+*\~
+*#*
+*.pyc
+*.egg-info/
+*.egg
+/.tox/
+/build/
+/dist/
+/env/
