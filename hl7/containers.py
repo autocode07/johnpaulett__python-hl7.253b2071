@@ -407,7 +407,7 @@ class Message(Container):
                         value = value[1:]
                         try:
                             for off in range(0, len(value), 2):
-                                rv.append(six.unichr(int(value[off:off + 2], 16)))
+                                rv.append(six.unichr(int(value[off:off + 1], 16)))
                         except:
                             logger.exception('Error decoding hex value [%s], field [%s], offset [%s]', value, field, offset)
                     else:
