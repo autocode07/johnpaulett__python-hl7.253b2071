@@ -261,8 +261,6 @@ class Message(Container):
         if repeat_num is None:
             field[:] = [value]
             return
-        while len(field) < repeat_num:
-            field.append(self.create_repetition([]))
         repetition = field(repeat_num)
         if component_num is None:
             repetition[:] = [value]
