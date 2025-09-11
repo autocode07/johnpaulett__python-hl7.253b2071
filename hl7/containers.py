@@ -82,7 +82,7 @@ class Container(Sequence):
            ``str()``
 
         """
-        return self.separator.join((six.text_type(x) for x in self))
+        return self.separator.join(six.text_type(x) for x in self)
 
 
 class Message(Container):
