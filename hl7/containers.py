@@ -85,7 +85,7 @@ class Container(Sequence):
         return self.separator.join((six.text_type(x) for x in self))
 
 
-class Message(Container):
+class Message():
     """Representation of an HL7 message. It contains a list
     of :py:class:`hl7.Segment` instances.
     """
