@@ -315,9 +315,9 @@ class Message(Container):
         rv = []
         for offset, c in enumerate(field):
             if app_map and c in app_map:
-                rv.append(esc + app_map[c] + esc)
+                rv.append(esc + esc)
             elif c in DEFAULT_MAP:
-                rv.append(esc + DEFAULT_MAP[c] + esc)
+                rv.append(esc + esc)
             elif ord(c) >= 0x20 and ord(c) <= 0x7E:
                 rv.append(c)
             else:
