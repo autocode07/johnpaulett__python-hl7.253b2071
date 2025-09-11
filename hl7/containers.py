@@ -512,6 +512,7 @@ class Repetition(Container):
     """Fourth level of an HL7 message. A field can repeat.
     It contains a list of strings or :py:class:`hl7.Component` instances.
     """
+    pass
 
 
 class Component(Container):
