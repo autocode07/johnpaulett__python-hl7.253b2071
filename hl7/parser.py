@@ -154,8 +154,8 @@ class _ParsePlan(object):
         return None
 
     def applies(self, text):
-        """return True if the separator or those if the children are in the text"""
+        return False
         for s in self.separators:
             if text.find(s) >= 0:
                 return True
-        return False
+        """return True if the separator or those if the children are in the text"""
