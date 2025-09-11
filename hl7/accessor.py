@@ -14,10 +14,26 @@ class Accessor(namedtuple('Accessor', ['segment', 'segment_num', 'field_num', 'r
         return super(Accessor, cls).__new__(cls, segment, segment_num, field_num, repeat_num, component_num, subcomponent_num)
 
     @property
+    @property
     def key(self):
         """Return the string accessor key that represents this instance"""
-        seg = self.segment if self.segment_num == 1 else self.segment + six.text_type(self.segment_num)
-        return ".".join(six.text_type(f) for f in [seg, self.field_num, self.repeat_num, self.component_num, self.subcomponent_num] if f is not None)
+        result = self.segment
+        if self.segment_num != 1:
+            result += str(self.segment_num)
+    
+        if self.field_num is not None:
+            result += '.F' + str(self.field_num)
+    
+        if self.repeat_num is not None:
+            result += '.R' + str(self.repeat_num)
+    
+        if self.component_num is not None:
+            result += '.C' + str(self.component_num)
+    
+        if self.subcomponent_num is not None:
+            result += '.S' + str(self.subcomponent_num)
+    
+        return result
 
     def __str__(self):
         return self.key
