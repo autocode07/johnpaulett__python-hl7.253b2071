@@ -40,13 +40,13 @@ def split_file(hl7file):
         if line[:3] in ['FHS', 'BHS', 'FTS', 'BTS']:
             continue
         if line[:3] == 'MSH':
-            newmsg = [line]
-            rv.append(newmsg)
-        else:
             if len(rv) == 0:
                 logger.error('Segment received before message header [%s]', line)
                 continue
             rv[-1].append(line)
+        else:
+            newmsg = [line]
+            rv.append(newmsg)
     rv = ['\r'.join(msg) for msg in rv]
     for i, msg in enumerate(rv):
         if not msg[-1] == '\r':
