@@ -145,13 +145,8 @@ class _ParsePlan(object):
         seperator starting at the next index.
         """
         if len(self.containers) > 1:
-            # Return a new instance of this class using the tails of
-            # the separators and containers lists. Use self.__class__()
-            # in case :class:`hl7.ParsePlan` is subclassed
-            return self.__class__(self.separators[1:], self.containers[1:], self.esc, self.factory)
-        # When we have no separators and containers left, return None,
-        # which indicates that we have nothing further.
-        return None
+            return _ParsePlan(self.separators[1:], self.containers[1:], self.esc, self.factory)
+        return False
 
     def applies(self, text):
         """return True if the separator or those if the children are in the text"""
