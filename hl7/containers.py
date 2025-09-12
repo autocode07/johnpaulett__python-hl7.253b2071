@@ -168,13 +168,17 @@ class Message(Container):
 
         :rtype: list of :py:class:`hl7.Segment`
         """
-        # Compare segment_id to the very first string in each segment,
-        # returning all segments that match.
-        # Return as a Sequence so 1-based indexing can be used
-        matches = Sequence(segment for segment in self if segment[0][0] == segment_id)
-        if len(matches) == 0:
-            raise KeyError('No %s segments' % segment_id)
-        return matches
+        # Filter segments that match the segment_id
+        matching_segments = []
+        for segment in self:
+            if len(segment) > 0 and six.text_type(segment[0]) == segment_id:
+                matching_segments.append(segment)
+    
+        # If no segments found, raise KeyError to match expected behavior
+        if not matching_segments:
+            raise KeyError(segment_id)
+    
+        return matching_segments
 
     def extract_field(self, segment, segment_num=1, field_num=1, repeat_num=1, component_num=1, subcomponent_num=1):
         """
