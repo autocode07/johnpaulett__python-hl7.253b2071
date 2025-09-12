@@ -33,10 +33,7 @@ class Sequence(list):
 
     def _adjust_index(self, index):
         """Subclasses can override if they do not want HL7 1-based indexing when used as callable"""
-        if index >= 1:
-            return index - 1
-        else:
-            return index
+        return index - 1
 
 
 @python_2_unicode_compatible
@@ -152,12 +149,8 @@ class Message(Container):
 
         :rtype: :py:class:`hl7.Segment`
         """
-        # Get the list of all the segments and pull out the first one,
-        # if possible
-        match = self.segments(segment_id)
-        # We should never get an IndexError, since segments will instead
-        # throw an KeyError
-        return match[0]
+        """TODO: Implement this function"""
+        pass
 
     def segments(self, segment_id):
         """Returns the requested segments from the parsed *message* that are
