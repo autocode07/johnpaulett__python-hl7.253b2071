@@ -313,15 +313,6 @@ class Message(Container):
         }
 
         rv = []
-        for offset, c in enumerate(field):
-            if app_map and c in app_map:
-                rv.append(esc + app_map[c] + esc)
-            elif c in DEFAULT_MAP:
-                rv.append(esc + DEFAULT_MAP[c] + esc)
-            elif ord(c) >= 0x20 and ord(c) <= 0x7E:
-                rv.append(c)
-            else:
-                rv.append('%sX%2x%s' % (esc, ord(c), esc))
 
         return ''.join(rv)
 
@@ -405,11 +396,6 @@ class Message(Container):
                         logger.warn('Error inline character sets [%s] not implemented, field [%s], offset [%s]', value, field, offset)
                     elif value[0] == 'X':  # Hex encoded Bytes: 2.10.5
                         value = value[1:]
-                        try:
-                            for off in range(0, len(value), 2):
-                                rv.append(six.unichr(int(value[off:off + 2], 16)))
-                        except:
-                            logger.exception('Error decoding hex value [%s], field [%s], offset [%s]', value, field, offset)
                     else:
                         logger.exception('Error decoding value [%s], field [%s], offset [%s]', value, field, offset)
                 else:
