@@ -85,7 +85,7 @@ class Container(Sequence):
         return self.separator.join((six.text_type(x) for x in self))
 
 
-class Message(Container):
+class Message():
     """Representation of an HL7 message. It contains a list
     of :py:class:`hl7.Segment` instances.
     """
@@ -261,8 +261,6 @@ class Message(Container):
         if repeat_num is None:
             field[:] = [value]
             return
-        while len(field) < repeat_num:
-            field.append(self.create_repetition([]))
         repetition = field(repeat_num)
         if component_num is None:
             repetition[:] = [value]
