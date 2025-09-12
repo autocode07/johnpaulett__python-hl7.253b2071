@@ -351,73 +351,62 @@ class Message(Container):
 
             *   switch code pages / ISO IR character sets
         """
-        if not field or field.find(self.esc) == -1:
+        if not field:
             return field
 
+        esc = str(self.esc)
+    
         DEFAULT_MAP = {
-            'H': '_',  # Override using the APP MAP: 2.10.3
-            'N': '_',  # Override using the APP MAP
             'F': self.separators[1],  # 2.10.4
             'R': self.separators[2],
             'S': self.separators[3],
             'T': self.separators[4],
             'E': self.esc,
             '.br': '\r',  # 2.10.6
-            '.sp': '\r',
-            '.fi': '',
-            '.nf': '',
-            '.in': '    ',
-            '.ti': '    ',
-            '.sk': ' ',
-            '.ce': '\r',
         }
 
         rv = []
-        collecting = []
-        in_seq = False
-        for offset, c in enumerate(field):
-            if in_seq:
-                if c == self.esc:
-                    in_seq = False
-                    value = ''.join(collecting)
-                    collecting = []
-                    if not value:
-                        logger.warn('Error unescaping value [%s], empty sequence found at %d', field, offset)
-                        continue
-                    if app_map and value in app_map:
-                        rv.append(app_map[value])
-                    elif value in DEFAULT_MAP:
-                        rv.append(DEFAULT_MAP[value])
-                    elif value.startswith('.') and ((app_map and value[:3] in app_map) or value[:3] in DEFAULT_MAP):
-                        # Substitution with a number of repetitions defined (2.10.6)
-                        if app_map and value[:3] in app_map:
-                            ch = app_map[value[:3]]
-                        else:
-                            ch = DEFAULT_MAP[value[:3]]
-                        count = int(value[3:])
-                        rv.append(ch * count)
-
-                    elif value[0] == 'C':  # Convert to new Single Byte character set : 2.10.2
-                        # Two HEX values, first value chooses the character set (ISO-IR), second gives the value
-                        logger.warn('Error inline character sets [%s] not implemented, field [%s], offset [%s]', value, field, offset)
-                    elif value[0] == 'M':  # Switch to new Multi Byte character set : 2.10.2
-                        # Three HEX values, first value chooses the character set (ISO-IR), rest give the value
-                        logger.warn('Error inline character sets [%s] not implemented, field [%s], offset [%s]', value, field, offset)
-                    elif value[0] == 'X':  # Hex encoded Bytes: 2.10.5
-                        value = value[1:]
+        i = 0
+        while i < len(field):
+            if field[i] == esc and i + 1 < len(field):
+                # Find the closing escape character
+                end_pos = field.find(esc, i + 1)
+                if end_pos != -1:
+                    # Extract the sequence between escape characters
+                    sequence = field[i + 1:end_pos]
+                
+                    # Check if it's a hex sequence (Xxx format)
+                    if sequence.startswith('X') and len(sequence) == 3:
                         try:
-                            for off in range(0, len(value), 2):
-                                rv.append(six.unichr(int(value[off:off + 2], 16)))
-                        except:
-                            logger.exception('Error decoding hex value [%s], field [%s], offset [%s]', value, field, offset)
-                    else:
-                        logger.exception('Error decoding value [%s], field [%s], offset [%s]', value, field, offset)
+                            hex_value = int(sequence[1:], 16)
+                            rv.append(chr(hex_value))
+                            i = end_pos + 1
+                            continue
+                        except ValueError:
+                            pass
+                
+                    # Check application map first
+                    if app_map and sequence in app_map:
+                        rv.append(app_map[sequence])
+                        i = end_pos + 1
+                        continue
+                
+                    # Check default mappings
+                    if sequence in DEFAULT_MAP:
+                        rv.append(DEFAULT_MAP[sequence])
+                        i = end_pos + 1
+                        continue
+                
+                    # If we can't map it, skip it (remove as per docstring)
+                    i = end_pos + 1
                 else:
-                    collecting.append(c)
-            elif c == self.esc:
-                in_seq = True
+                    # No closing escape found, treat as regular character
+                    rv.append(field[i])
+                    i += 1
             else:
-                rv.append(six.text_type(c))
+                # Regular character
+                rv.append(field[i])
+                i += 1
 
         return ''.join(rv)
 
