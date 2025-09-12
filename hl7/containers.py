@@ -42,15 +42,21 @@ class Sequence(list):
 @python_2_unicode_compatible
 class Container(Sequence):
     """Abstract root class for the parts of the HL7 message."""
-    def __init__(self, separator, sequence=[], esc='\\', separators='\r|~^&', factory=None):
-        # Initialize the list object, optionally passing in the
-        # sequence.  Since list([]) == [], using the default
-        # parameter will not cause any issues.
+    def __init__(self, separator, sequence=[], esc='\\', separators='\r|~^&',
+        factory=None):
+        """TODO: Implement this function"""
+        # Avoid mutable default argument issue
+        if sequence is None:
+            sequence = []
+    
+        # Initialize the list with the sequence
         super(Container, self).__init__(sequence)
+    
+        # Store the parameters as instance attributes
         self.separator = separator
         self.esc = esc
         self.separators = separators
-        self.factory = factory if factory is not None else Factory
+        self.factory = factory if factory is not None else Factory()
 
     def __getitem__(self, item):
         # Python slice operator was returning a regular list, not a

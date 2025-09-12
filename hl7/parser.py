@@ -51,29 +51,21 @@ def _split(text, plan):
     """Recursive function to split the *text* into an n-deep list,
     according to the :py:class:`hl7._ParsePlan`.
     """
-    # Base condition, if we have used up all the plans
-    if not plan:
+    if plan is None or not plan.applies(text):
+        # Base case: no more separators apply or no more plan levels
         return text
-
-    if not plan.applies(text):
-        return plan.container([text])
-
-    # Parsing of the first segment is awkward because it contains
-    # the separator characters in a field
-    if plan.containers[0] == plan.factory.create_segment and text[:3] in ['MSH', 'FHS']:
-        seg = text[:3]
-        sep0 = text[3]
-        sep_end_off = text.find(sep0, 4)
-        seps = text[4:sep_end_off]
-        text = text[sep_end_off + 1:]
-        data = [plan.factory.create_field('', [seg]), plan.factory.create_field('', [sep0]), plan.factory.create_field(sep0, [seps])]
-    else:
-        data = []
-
-    if text:
-        data = data + [_split(x, plan.next()) for x in text.split(plan.separator)]
-    # Return the instance of the current message part according
-    # to the plan
+    
+    # Split the text using the current separator
+    separator = plan.separator
+    parts = text.split(separator)
+    
+    # Get the next level of the plan
+    next_plan = plan.next()
+    
+    # Recursively process each part
+    data = [_split(part, next_plan) for part in parts]
+    
+    # Wrap in the appropriate container
     return plan.container(data)
 
 
