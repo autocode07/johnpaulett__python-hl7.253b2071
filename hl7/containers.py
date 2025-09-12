@@ -112,12 +112,24 @@ class Message(Container):
         If the key is an :py:class:`hl7.Accessor`, it is passed to
         :py:meth:`hl7.Message.extract_field`.
         """
+        # Handle integer keys and slices using parent class behavior
+        if isinstance(key, (int, slice)):
+            return super(Message, self).__getitem__(key)
+    
+        # Handle string keys
         if isinstance(key, six.string_types):
             if len(key) == 3:
+                # Return all segments with this segment ID
                 return self.segments(key)
-            return self.extract_field(*Accessor.parse_key(key))
-        elif isinstance(key, Accessor):
+            elif len(key) > 3:
+                # Parse as accessor and extract field
+                return self.extract_field(*Accessor.parse_key(key))
+    
+        # Handle Accessor objects
+        if isinstance(key, Accessor):
             return self.extract_field(*key)
+    
+        # Fall back to parent class for any other cases
         return super(Message, self).__getitem__(key)
 
     def __setitem__(self, key, value):
@@ -427,7 +439,8 @@ class Message(Container):
 
     def create_segment(self, seq):
         """Create a new :py:class:`hl7.Segment` compatible with this message"""
-        return self.factory.create_segment(self.separators[1], seq, esc=self.esc, separators=self.separators[1:], factory=self.factory)
+        """TODO: Implement this function"""
+        pass
 
     def create_field(self, seq):
         """Create a new :py:class:`hl7.Field` compatible with this message"""
@@ -512,6 +525,7 @@ class Repetition(Container):
     """Fourth level of an HL7 message. A field can repeat.
     It contains a list of strings or :py:class:`hl7.Component` instances.
     """
+    pass
 
 
 class Component(Container):
