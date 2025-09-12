@@ -116,13 +116,9 @@ class _ParsePlan(object):
     """Details on how to parse an HL7 message. Typically this object
     should be created via :func:`hl7.create_parse_plan`
     """
-    # field, component, repetition, escape, subcomponent
 
     def __init__(self, separators, containers, esc, factory):
-        # TODO test to see performance implications of the assertion
-        # since we generate the ParsePlan, this should never be in
-        # invalid state
-        assert len(containers) == len(separators)
+        """TODO: Implement this function"""
         self.separators = separators
         self.containers = containers
         self.esc = esc
@@ -131,31 +127,48 @@ class _ParsePlan(object):
     @property
     def separator(self):
         """Return the current separator to use based on the plan."""
-        return self.separators[0]
+        """TODO: Implement this function"""
+        if self.separators:
+            return self.separators[0]
+        return None
 
     def container(self, data):
         """Return an instance of the approriate container for the *data*
         as specified by the current plan.
         """
-        return self.containers[0](self.separator, data, self.esc, self.separators, self.factory)
+        """TODO: Implement this function"""
+        if self.containers:
+            return self.containers[0](self.separator, data)
+        return data
 
     def next(self):
         """Generate the next level of the plan (essentially generates
         a copy of this plan with the level of the container and the
         seperator starting at the next index.
         """
-        if len(self.containers) > 1:
-            # Return a new instance of this class using the tails of
-            # the separators and containers lists. Use self.__class__()
-            # in case :class:`hl7.ParsePlan` is subclassed
-            return self.__class__(self.separators[1:], self.containers[1:], self.esc, self.factory)
-        # When we have no separators and containers left, return None,
-        # which indicates that we have nothing further.
-        return None
+        """TODO: Implement this function"""
+        if len(self.separators) > 1 and len(self.containers) > 1:
+            return _ParsePlan(
+                self.separators[1:],
+                self.containers[1:],
+                self.esc,
+                self.factory
+            )
+        return _ParsePlan([], [], self.esc, self.factory)
 
     def applies(self, text):
         """return True if the separator or those if the children are in the text"""
-        for s in self.separators:
-            if text.find(s) >= 0:
+        """TODO: Implement this function"""
+        if not self.separators:
+            return False
+        
+        # Check if current separator is in text
+        if self.separator in text:
+            return True
+            
+        # Check if any child separators are in text
+        for sep in self.separators[1:]:
+            if sep in text:
                 return True
+                
         return False
