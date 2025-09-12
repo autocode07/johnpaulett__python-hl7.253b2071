@@ -23,6 +23,7 @@ class Accessor(namedtuple('Accessor', ['segment', 'segment_num', 'field_num', 'r
         return self.key
 
     @classmethod
+    @classmethod
     def parse_key(cls, key):
         """Create an Accessor by parsing an accessor key.
 
@@ -46,23 +47,41 @@ class Accessor(namedtuple('Accessor', ['segment', 'segment_num', 'field_num', 'r
             |   C2  (component 2 counting from 1)
             |   S2  (component 2 counting from 1)
         """
-        def parse_part(keyparts, index, prefix):
-            if len(keyparts) > index:
-                num = keyparts[index]
-                if num[0].upper() == prefix:
-                    num = num[1:]
-                return int(num)
-            else:
-                return None
-
         parts = key.split('.')
-        segment = parts[0][:3]
-        if len(parts[0]) > 3:
-            segment_num = int(parts[0][3:])
+    
+        # Parse the segment part (first element)
+        segment_part = parts[0]
+    
+        # Extract segment name and segment number
+        segment = ""
+        segment_num = 1
+    
+        # Find where the segment name ends and number begins
+        i = 0
+        while i < len(segment_part) and not segment_part[i].isdigit():
+            i += 1
+    
+        if i < len(segment_part):
+            # There's a number at the end
+            segment = segment_part[:i]
+            segment_num = int(segment_part[i:])
         else:
-            segment_num = 1
-        field_num = parse_part(parts, 1, 'F')
-        repeat_num = parse_part(parts, 2, 'R')
-        component_num = parse_part(parts, 3, 'C')
-        subcomponent_num = parse_part(parts, 4, 'S')
+            # No number, use the whole thing as segment name
+            segment = segment_part
+    
+        # Parse the remaining parts
+        field_num = None
+        repeat_num = None
+        component_num = None
+        subcomponent_num = None
+    
+        if len(parts) > 1:
+            field_num = int(parts[1])
+        if len(parts) > 2:
+            repeat_num = int(parts[2])
+        if len(parts) > 3:
+            component_num = int(parts[3])
+        if len(parts) > 4:
+            subcomponent_num = int(parts[4])
+    
         return cls(segment, segment_num, field_num, repeat_num, component_num, subcomponent_num)
