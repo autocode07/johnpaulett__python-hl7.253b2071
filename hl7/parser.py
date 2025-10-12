@@ -118,11 +118,12 @@ class _ParsePlan(object):
     """
     # field, component, repetition, escape, subcomponent
 
-    def __init__(self, separators, containers, esc, factory):
+    def __init__(self, seperator, separators, containers, esc, factory):
         # TODO test to see performance implications of the assertion
         # since we generate the ParsePlan, this should never be in
         # invalid state
-        assert len(containers) == len(separators)
+        assert len(containers) == len(separators[separators.find(seperator) :])
+        self.separator = seperator
         self.separators = separators
         self.containers = containers
         self.esc = esc
