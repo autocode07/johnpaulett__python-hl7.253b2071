@@ -34,24 +34,37 @@ def split_file(hl7file):
         Does not do any validation on the message.
         Throws away batch and file segments.
     """
-    rv = []
-    for line in hl7file.split('\r'):
-        line = line.strip()
-        if line[:3] in ['FHS', 'BHS', 'FTS', 'BTS']:
+    messages = []
+    current_message = []
+    
+    for line in hl7file:
+        line = line.rstrip('\r\n')
+        
+        # Skip empty lines
+        if not line.strip():
             continue
-        if line[:3] == 'MSH':
-            newmsg = [line]
-            rv.append(newmsg)
+            
+        # Skip file header/trailer and batch segments
+        if line.strip()[:3] in ['FHS', 'FTS', 'BHS', 'BTS']:
+            continue
+            
+        # Start of a new HL7 message
+        if ishl7(line):
+            # Save previous message if it exists
+            if current_message:
+                messages.append('\r'.join(current_message))
+            # Start new message
+            current_message = [line]
         else:
-            if len(rv) == 0:
-                logger.error('Segment received before message header [%s]', line)
-                continue
-            rv[-1].append(line)
-    rv = ['\r'.join(msg) for msg in rv]
-    for i, msg in enumerate(rv):
-        if not msg[-1] == '\r':
-            rv[i] = msg + '\r'
-    return rv
+            # Continue building current message
+            if current_message:  # Only add if we're in a message
+                current_message.append(line)
+    
+    # Don't forget the last message
+    if current_message:
+        messages.append('\r'.join(current_message))
+    
+    return messages
 
 
 alphanumerics = string.ascii_uppercase + string.digits
