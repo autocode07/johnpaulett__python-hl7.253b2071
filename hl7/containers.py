@@ -53,14 +53,20 @@ class Container(Sequence):
         self.factory = factory if factory is not None else Factory
 
     def __getitem__(self, item):
-        # Python slice operator was returning a regular list, not a
-        # Container subclass
-        sequence = super(Container, self).__getitem__(item)
+        """TODO: Implement this function"""
         if isinstance(item, slice):
+            # For slices, create a new container of the same type with the sliced data
+            sliced_data = super(Container, self).__getitem__(item)
             return self.__class__(
-                self.separator, sequence, self.esc, self.separators, factory=self.factory
+                separator=self.separator,
+                sequence=sliced_data,
+                esc=self.esc,
+                separators=self.separators,
+                factory=self.factory
             )
-        return sequence
+        else:
+            # For integer indices, just return the item directly
+            return super(Container, self).__getitem__(item)
 
     def __getslice__(self, i, j):
         # Python 2.x compatibility.  __getslice__ is deprecated, and
