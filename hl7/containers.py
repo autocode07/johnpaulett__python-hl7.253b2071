@@ -303,15 +303,6 @@ class Message(Container):
 
         esc = str(self.esc)
 
-        DEFAULT_MAP = {
-            self.separators[1]: 'F',  # 2.10.4
-            self.separators[2]: 'R',
-            self.separators[3]: 'S',
-            self.separators[4]: 'T',
-            self.esc: 'E',
-            '\r': '.br',  # 2.10.6
-        }
-
         rv = []
         for offset, c in enumerate(field):
             if app_map and c in app_map:
