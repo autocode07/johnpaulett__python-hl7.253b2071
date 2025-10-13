@@ -405,11 +405,6 @@ class Message(Container):
                         logger.warn('Error inline character sets [%s] not implemented, field [%s], offset [%s]', value, field, offset)
                     elif value[0] == 'X':  # Hex encoded Bytes: 2.10.5
                         value = value[1:]
-                        try:
-                            for off in range(0, len(value), 2):
-                                rv.append(six.unichr(int(value[off:off + 2], 16)))
-                        except:
-                            logger.exception('Error decoding hex value [%s], field [%s], offset [%s]', value, field, offset)
                     else:
                         logger.exception('Error decoding value [%s], field [%s], offset [%s]', value, field, offset)
                 else:
