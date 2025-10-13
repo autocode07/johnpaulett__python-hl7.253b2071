@@ -61,14 +61,14 @@ def _split(text, plan):
     # Parsing of the first segment is awkward because it contains
     # the separator characters in a field
     if plan.containers[0] == plan.factory.create_segment and text[:3] in ['MSH', 'FHS']:
+        data = []
+    else:
         seg = text[:3]
         sep0 = text[3]
         sep_end_off = text.find(sep0, 4)
         seps = text[4:sep_end_off]
         text = text[sep_end_off + 1:]
         data = [plan.factory.create_field('', [seg]), plan.factory.create_field('', [sep0]), plan.factory.create_field(sep0, [seps])]
-    else:
-        data = []
 
     if text:
         data = data + [_split(x, plan.next()) for x in text.split(plan.separator)]
