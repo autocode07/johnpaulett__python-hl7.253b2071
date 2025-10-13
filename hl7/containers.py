@@ -245,7 +245,8 @@ class Message(Container):
         else:
             return ''  # Assume non-present optional value
 
-    def assign_field(self, value, segment, segment_num=1, field_num=None, repeat_num=None, component_num=None, subcomponent_num=None):
+    def assign_field(self, value, segment, segment_num=1, field_num=None,
+        repeat_num=None, component_num=None, subcomponent_num=None):
         """
             Assign a value into a message using the tree based assignment notation.
             The segment must exist.
@@ -253,29 +254,65 @@ class Message(Container):
             Extract a field using a future proofed approach, based on rules in:
             http://wiki.medical-objects.com.au/index.php/Hl7v2_parsing
         """
-        segment = self.segments(segment)(segment_num)
-
-        while len(segment) <= field_num:
-            segment.append(self.create_field([]))
-        field = segment(field_num)
-        if repeat_num is None:
-            field[:] = [value]
+        # Set default values
+        field_num = field_num or 1
+        repeat_num = repeat_num or 1
+        component_num = component_num or 1
+        subcomponent_num = subcomponent_num or 1
+    
+        # Get the segment
+        seg = self.segments(segment)(segment_num)
+    
+        # Ensure segment has enough fields
+        while len(seg) <= field_num:
+            seg.append(self.create_field([]))
+    
+        field = seg[field_num]
+    
+        # If we're assigning at the field level (no repetitions/components)
+        if repeat_num == 1 and component_num == 1 and subcomponent_num == 1:
+            # Simple field assignment
+            seg[field_num] = self.escape(value)
             return
+    
+        # Ensure field has enough repetitions
         while len(field) < repeat_num:
             field.append(self.create_repetition([]))
-        repetition = field(repeat_num)
-        if component_num is None:
-            repetition[:] = [value]
+    
+        rep = field[repeat_num - 1]
+    
+        # If we're assigning at the repetition level (no components)
+        if component_num == 1 and subcomponent_num == 1:
+            field[repeat_num - 1] = self.escape(value)
             return
-        while len(repetition) < component_num:
-            repetition.append(self.create_component([]))
-        component = repetition(component_num)
-        if subcomponent_num is None:
-            component[:] = [value]
+    
+        # Ensure we have a Repetition container
+        if not isinstance(rep, Repetition):
+            rep = self.create_repetition([rep] if rep else [])
+            field[repeat_num - 1] = rep
+    
+        # Ensure repetition has enough components
+        while len(rep) < component_num:
+            rep.append(self.create_component([]))
+    
+        comp = rep[component_num - 1]
+    
+        # If we're assigning at the component level (no subcomponents)
+        if subcomponent_num == 1:
+            rep[component_num - 1] = self.escape(value)
             return
-        while len(component) < subcomponent_num:
-            component.append('')
-        component(subcomponent_num, value)
+    
+        # Ensure we have a Component container
+        if not isinstance(comp, Component):
+            comp = self.create_component([comp] if comp else [])
+            rep[component_num - 1] = comp
+    
+        # Ensure component has enough subcomponents
+        while len(comp) < subcomponent_num:
+            comp.append('')
+    
+        # Assign the escaped value at the subcomponent level
+        comp[subcomponent_num - 1] = self.escape(value)
 
     def escape(self, field, app_map=None):
         """
