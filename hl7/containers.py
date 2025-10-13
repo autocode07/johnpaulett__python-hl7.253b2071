@@ -427,7 +427,8 @@ class Message(Container):
 
     def create_segment(self, seq):
         """Create a new :py:class:`hl7.Segment` compatible with this message"""
-        return self.factory.create_segment(self.separators[1], seq, esc=self.esc, separators=self.separators[1:], factory=self.factory)
+        """TODO: Implement this function"""
+        pass
 
     def create_field(self, seq):
         """Create a new :py:class:`hl7.Field` compatible with this message"""

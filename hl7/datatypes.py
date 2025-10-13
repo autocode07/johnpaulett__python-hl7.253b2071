@@ -15,6 +15,7 @@ class _UTCOffset(datetime.tzinfo):
         self.minutes = minutes
 
     def utcoffset(self, dt):
+        """TODO: Implement this function"""
         return datetime.timedelta(minutes=self.minutes)
 
     def tzname(self, dt):
