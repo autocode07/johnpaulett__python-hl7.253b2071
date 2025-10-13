@@ -62,10 +62,5 @@ def generate_message_control_id():
 
     See http://www.hl7resources.com/Public/index.html?a55433.htm
     """
-    d = datetime.datetime.utcnow()
-    # Strip off the decade, ID only has to be unique for 3 years.
-    # So now we have a 16 char timestamp.
-    timestamp = d.strftime("%y%j%H%M%S%f")[1:]
-    # Add 4 chars of uniqueness
-    unique = ''.join(random.sample(alphanumerics, 4))
-    return timestamp + unique
+    """TODO: Implement this function"""
+    pass

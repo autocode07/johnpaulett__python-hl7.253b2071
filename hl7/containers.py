@@ -152,12 +152,7 @@ class Message(Container):
 
         :rtype: :py:class:`hl7.Segment`
         """
-        # Get the list of all the segments and pull out the first one,
-        # if possible
-        match = self.segments(segment_id)
-        # We should never get an IndexError, since segments will instead
-        # throw an KeyError
-        return match[0]
+        return self.segments(segment_id)(1)
 
     def segments(self, segment_id):
         """Returns the requested segments from the parsed *message* that are
