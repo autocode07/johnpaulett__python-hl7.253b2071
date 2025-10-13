@@ -380,7 +380,6 @@ class Message(Container):
                 if c == self.esc:
                     in_seq = False
                     value = ''.join(collecting)
-                    collecting = []
                     if not value:
                         logger.warn('Error unescaping value [%s], empty sequence found at %d', field, offset)
                         continue
@@ -391,7 +390,7 @@ class Message(Container):
                     elif value.startswith('.') and ((app_map and value[:3] in app_map) or value[:3] in DEFAULT_MAP):
                         # Substitution with a number of repetitions defined (2.10.6)
                         if app_map and value[:3] in app_map:
-                            ch = app_map[value[:3]]
+                            pass
                         else:
                             ch = DEFAULT_MAP[value[:3]]
                         count = int(value[3:])
