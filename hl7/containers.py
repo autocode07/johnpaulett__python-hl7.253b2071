@@ -490,15 +490,30 @@ class Segment(Container):
     return and is separated by pipes. It contains a list of
     :py:class:`hl7.Field` instances.
     """
+
     def _adjust_index(self, index):
-        # First element is the segment name, so we don't need to adjust to get 1-based
-        return index
+        """Adjust index for HL7 1-based indexing"""
+        if index >= 1:
+            return index - 1
+        else:
+            return index
 
     def __str__(self):
-        if six.text_type(self[0]) in ['MSH', 'FHS']:
-            return six.text_type(self[0]) + six.text_type(self[1]) + six.text_type(self[2]) + six.text_type(self[1]) + \
-                self.separator.join((six.text_type(x) for x in self[3:]))
-        return self.separator.join((six.text_type(x) for x in self))
+        """Join the segment fields into a single string.
+        The first field (segment ID) is not preceded by a separator,
+        but subsequent fields are separated by the field separator.
+        """
+        if len(self) == 0:
+            return ''
+        
+        # First field is the segment ID, no separator before it
+        result = [six.text_type(self[0])]
+        
+        # Subsequent fields are separated by the field separator
+        if len(self) > 1:
+            result.extend(self.separator + six.text_type(field) for field in self[1:])
+        
+        return ''.join(result)
 
 
 class Field(Container):
