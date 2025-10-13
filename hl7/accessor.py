@@ -6,18 +6,37 @@ from .compat import python_2_unicode_compatible
 
 
 @python_2_unicode_compatible
-class Accessor(namedtuple('Accessor', ['segment', 'segment_num', 'field_num', 'repeat_num', 'component_num', 'subcomponent_num'])):
+class Accessor(namedtuple('Accessor', ['segment', 'segment_num',
+    'field_num', 'repeat_num', 'component_num', 'subcomponent_num'])):
     __slots__ = ()
 
-    def __new__(cls, segment, segment_num=1, field_num=None, repeat_num=None, component_num=None, subcomponent_num=None):
+    def __new__(cls, segment, segment_num=1, field_num=None, repeat_num=
+        None, component_num=None, subcomponent_num=None):
         """Create a new instance of Accessor for *segment*. Index numbers start from 1."""
-        return super(Accessor, cls).__new__(cls, segment, segment_num, field_num, repeat_num, component_num, subcomponent_num)
+        return super(Accessor, cls).__new__(cls, segment, segment_num, 
+                                          field_num, repeat_num, 
+                                          component_num, subcomponent_num)
 
     @property
     def key(self):
         """Return the string accessor key that represents this instance"""
-        seg = self.segment if self.segment_num == 1 else self.segment + six.text_type(self.segment_num)
-        return ".".join(six.text_type(f) for f in [seg, self.field_num, self.repeat_num, self.component_num, self.subcomponent_num] if f is not None)
+        parts = [self.segment]
+        if self.segment_num != 1:
+            parts[0] = '{}[{}]'.format(self.segment, self.segment_num)
+        
+        if self.field_num is not None:
+            parts.append('F{}'.format(self.field_num))
+            
+        if self.repeat_num is not None:
+            parts.append('R{}'.format(self.repeat_num))
+            
+        if self.component_num is not None:
+            parts.append('C{}'.format(self.component_num))
+            
+        if self.subcomponent_num is not None:
+            parts.append('S{}'.format(self.subcomponent_num))
+            
+        return '.'.join(parts)
 
     def __str__(self):
         return self.key
@@ -46,23 +65,42 @@ class Accessor(namedtuple('Accessor', ['segment', 'segment_num', 'field_num', 'r
             |   C2  (component 2 counting from 1)
             |   S2  (component 2 counting from 1)
         """
-        def parse_part(keyparts, index, prefix):
-            if len(keyparts) > index:
-                num = keyparts[index]
-                if num[0].upper() == prefix:
-                    num = num[1:]
-                return int(num)
-            else:
-                return None
-
         parts = key.split('.')
-        segment = parts[0][:3]
-        if len(parts[0]) > 3:
-            segment_num = int(parts[0][3:])
+        
+        # Parse segment and segment_num
+        segment_part = parts[0]
+        if '[' in segment_part and ']' in segment_part:
+            segment = segment_part.split('[')[0]
+            segment_num = int(segment_part.split('[')[1].rstrip(']'))
         else:
+            segment = segment_part
             segment_num = 1
-        field_num = parse_part(parts, 1, 'F')
-        repeat_num = parse_part(parts, 2, 'R')
-        component_num = parse_part(parts, 3, 'C')
-        subcomponent_num = parse_part(parts, 4, 'S')
-        return cls(segment, segment_num, field_num, repeat_num, component_num, subcomponent_num)
+            
+        field_num = None
+        repeat_num = None
+        component_num = None
+        subcomponent_num = None
+        
+        # Parse remaining parts
+        for i, part in enumerate(parts[1:], 1):
+            if part.startswith('F'):
+                field_num = int(part[1:])
+            elif part.startswith('R'):
+                repeat_num = int(part[1:])
+            elif part.startswith('C'):
+                component_num = int(part[1:])
+            elif part.startswith('S'):
+                subcomponent_num = int(part[1:])
+            elif part.isdigit():
+                # Handle numeric shorthand like PID.1.1.2.2
+                if i == 1:
+                    field_num = int(part)
+                elif i == 2:
+                    repeat_num = int(part)
+                elif i == 3:
+                    component_num = int(part)
+                elif i == 4:
+                    subcomponent_num = int(part)
+                    
+        return cls(segment, segment_num, field_num, repeat_num, 
+                  component_num, subcomponent_num)
