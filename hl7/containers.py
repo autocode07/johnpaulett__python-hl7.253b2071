@@ -496,7 +496,7 @@ class Segment(Container):
 
     def __str__(self):
         if six.text_type(self[0]) in ['MSH', 'FHS']:
-            return six.text_type(self[0]) + six.text_type(self[1]) + six.text_type(self[2]) + six.text_type(self[1]) + \
+            return six.text_type(self[0]) + six.text_type(self[1]) + \
                 self.separator.join((six.text_type(x) for x in self[3:]))
         return self.separator.join((six.text_type(x) for x in self))
 
