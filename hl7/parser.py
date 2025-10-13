@@ -71,7 +71,7 @@ def _split(text, plan):
         data = []
 
     if text:
-        data = data + [_split(x, plan.next()) for x in text.split(plan.separator)]
+        data = [_split(x, plan.next()) for x in text.split(plan.separator)] + data
     # Return the instance of the current message part according
     # to the plan
     return plan.container(data)
