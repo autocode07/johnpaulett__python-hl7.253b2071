@@ -14,6 +14,7 @@ _SENTINEL = object()
 
 class Sequence(list):
     """Base class for sequences that can be indexed using 1-based index"""
+
     def __call__(self, index, value=_SENTINEL):
         """Support list access using HL7 compatible 1-based indices.
         Can be used to get and set values.
@@ -25,18 +26,18 @@ class Sequence(list):
         >>> s
         [1, 'new', 3, 4]
         """
-        index = self._adjust_index(int(index))
+        adjusted_index = self._adjust_index(index)
+        
         if value is _SENTINEL:
-            return self[index]
+            # Get value
+            return self[adjusted_index]
         else:
-            self[index] = value
+            # Set value
+            self[adjusted_index] = value
 
     def _adjust_index(self, index):
         """Subclasses can override if they do not want HL7 1-based indexing when used as callable"""
-        if index >= 1:
-            return index - 1
-        else:
-            return index
+        return index - 1
 
 
 @python_2_unicode_compatible
