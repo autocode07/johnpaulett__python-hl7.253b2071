@@ -267,8 +267,6 @@ class Message(Container):
         if component_num is None:
             repetition[:] = [value]
             return
-        while len(repetition) < component_num:
-            repetition.append(self.create_component([]))
         component = repetition(component_num)
         if subcomponent_num is None:
             component[:] = [value]
