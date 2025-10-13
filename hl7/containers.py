@@ -381,37 +381,6 @@ class Message(Container):
                     in_seq = False
                     value = ''.join(collecting)
                     collecting = []
-                    if not value:
-                        logger.warn('Error unescaping value [%s], empty sequence found at %d', field, offset)
-                        continue
-                    if app_map and value in app_map:
-                        rv.append(app_map[value])
-                    elif value in DEFAULT_MAP:
-                        rv.append(DEFAULT_MAP[value])
-                    elif value.startswith('.') and ((app_map and value[:3] in app_map) or value[:3] in DEFAULT_MAP):
-                        # Substitution with a number of repetitions defined (2.10.6)
-                        if app_map and value[:3] in app_map:
-                            ch = app_map[value[:3]]
-                        else:
-                            ch = DEFAULT_MAP[value[:3]]
-                        count = int(value[3:])
-                        rv.append(ch * count)
-
-                    elif value[0] == 'C':  # Convert to new Single Byte character set : 2.10.2
-                        # Two HEX values, first value chooses the character set (ISO-IR), second gives the value
-                        logger.warn('Error inline character sets [%s] not implemented, field [%s], offset [%s]', value, field, offset)
-                    elif value[0] == 'M':  # Switch to new Multi Byte character set : 2.10.2
-                        # Three HEX values, first value chooses the character set (ISO-IR), rest give the value
-                        logger.warn('Error inline character sets [%s] not implemented, field [%s], offset [%s]', value, field, offset)
-                    elif value[0] == 'X':  # Hex encoded Bytes: 2.10.5
-                        value = value[1:]
-                        try:
-                            for off in range(0, len(value), 2):
-                                rv.append(six.unichr(int(value[off:off + 2], 16)))
-                        except:
-                            logger.exception('Error decoding hex value [%s], field [%s], offset [%s]', value, field, offset)
-                    else:
-                        logger.exception('Error decoding value [%s], field [%s], offset [%s]', value, field, offset)
                 else:
                     collecting.append(c)
             elif c == self.esc:
