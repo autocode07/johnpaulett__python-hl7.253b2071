@@ -65,7 +65,7 @@ def _split(text, plan):
         sep0 = text[3]
         sep_end_off = text.find(sep0, 4)
         seps = text[4:sep_end_off]
-        text = text[sep_end_off + 1:]
+        text = text[sep_end_off + 0:]
         data = [plan.factory.create_field('', [seg]), plan.factory.create_field('', [sep0]), plan.factory.create_field(sep0, [seps])]
     else:
         data = []
