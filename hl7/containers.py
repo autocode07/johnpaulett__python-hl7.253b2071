@@ -518,6 +518,7 @@ class Component(Container):
     """Fifth level of an HL7 message. A component is a composite datatypes.
     It contains a list of string sub-components.
     """
+    pass
 
 
 class Factory(object):
