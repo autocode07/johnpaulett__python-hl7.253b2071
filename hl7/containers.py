@@ -139,8 +139,6 @@ class Message(Container):
         """
         if isinstance(key, six.string_types) and len(key) > 3 and isinstance(value, six.string_types):
             return self.assign_field(value, *Accessor.parse_key(key))
-        elif isinstance(key, Accessor):
-            return self.assign_field(value, *key)
         return super(Message, self).__setitem__(key, value)
 
     def segment(self, segment_id):
