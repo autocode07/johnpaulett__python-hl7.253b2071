@@ -506,6 +506,19 @@ class Field(Container):
     by pipes and separated by carets. It contains a list of strings
     or :py:class:`hl7.Repetition` instances.
     """
+    
+    def __init__(self, separator, sequence=None):
+        """Initialize a Field.
+        
+        :param separator: The separator character used within this field
+        :param sequence: Initial sequence of repetitions
+        """
+        super(Field, self).__init__(separator, sequence or [])
+    
+    def __str__(self):
+        """Join a the child containers into a single string, separated
+        by the self.separator"""
+        return self.separator.join((str(x) for x in self))
 
 
 class Repetition(Container):
