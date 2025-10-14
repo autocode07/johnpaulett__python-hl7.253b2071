@@ -42,30 +42,23 @@ class Sequence(list):
 @python_2_unicode_compatible
 class Container(Sequence):
     """Abstract root class for the parts of the HL7 message."""
-    def __init__(self, separator, sequence=[], esc='\\', separators='\r|~^&', factory=None):
-        # Initialize the list object, optionally passing in the
-        # sequence.  Since list([]) == [], using the default
-        # parameter will not cause any issues.
+
+    def __init__(self, separator, sequence=[], esc='\\', separators=
+        '\r|~^&', factory=None):
+        """TODO: Implement this function"""
         super(Container, self).__init__(sequence)
         self.separator = separator
         self.esc = esc
         self.separators = separators
-        self.factory = factory if factory is not None else Factory
+        self.factory = factory
 
     def __getitem__(self, item):
-        # Python slice operator was returning a regular list, not a
-        # Container subclass
-        sequence = super(Container, self).__getitem__(item)
-        if isinstance(item, slice):
-            return self.__class__(
-                self.separator, sequence, self.esc, self.separators, factory=self.factory
-            )
-        return sequence
+        """TODO: Implement this function"""
+        return super(Container, self).__getitem__(item)
 
     def __getslice__(self, i, j):
-        # Python 2.x compatibility.  __getslice__ is deprecated, and
-        # we want to wrap the logic from __getitem__ when handling slices
-        return self.__getitem__(slice(i, j))
+        """TODO: Implement this function"""
+        return super(Container, self).__getslice__(i, j)
 
     def __str__(self):
         """Join a the child containers into a single string, separated
@@ -82,7 +75,8 @@ class Container(Sequence):
            ``str()``
 
         """
-        return self.separator.join((six.text_type(x) for x in self))
+        """TODO: Implement this function"""
+        return self.separator.join(six.text_type(x) for x in self)
 
 
 class Message(Container):
