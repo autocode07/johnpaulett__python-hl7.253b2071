@@ -32,11 +32,8 @@ class Sequence(list):
             self[index] = value
 
     def _adjust_index(self, index):
-        """Subclasses can override if they do not want HL7 1-based indexing when used as callable"""
-        if index >= 1:
-            return index - 1
-        else:
-            return index
+        # First element is the segment name, so we don't need to adjust to get 1-based
+        return index
 
 
 @python_2_unicode_compatible
