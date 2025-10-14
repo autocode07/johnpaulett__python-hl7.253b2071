@@ -35,16 +35,15 @@ def parse(line, encoding='utf-8', factory=Factory):
     .. [#] http://wiki.hl7.org/index.php?title=Character_Set_used_in_v2_messages
 
     """
-    # Ensure we are working with unicode data, decode the bytestring
-    # if needed
+    # Convert bytes to unicode string if necessary
     if isinstance(line, six.binary_type):
         line = line.decode(encoding)
-    # Strip out unnecessary whitespace
-    strmsg = line.strip()
-    # The method for parsing the message
-    plan = create_parse_plan(strmsg, factory)
-    # Start spliting the methods based upon the ParsePlan
-    return _split(strmsg, plan)
+    
+    # Create the parse plan based on the message
+    parse_plan = create_parse_plan(line, factory)
+    
+    # Parse the message using the plan
+    return _split(line, parse_plan)
 
 
 def _split(text, plan):

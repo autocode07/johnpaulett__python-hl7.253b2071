@@ -18,8 +18,13 @@ class _UTCOffset(datetime.tzinfo):
         return datetime.timedelta(minutes=self.minutes)
 
     def tzname(self, dt):
-        minutes = abs(self.minutes)
-        return "{0}{1:02}{2:02}".format("-" if self.minutes < 0 else "+", minutes // 60, minutes % 60)
+        """TODO: Implement this function"""
+        if self.minutes == 0:
+            return "UTC"
+    
+        hours, minutes = divmod(abs(self.minutes), 60)
+        sign = "+" if self.minutes >= 0 else "-"
+        return "UTC{0}{1:02d}{2:02d}".format(sign, hours, minutes)
 
     def dst(self, dt):
         return datetime.timedelta(0)
